@@ -1,0 +1,26 @@
+name: CutZero CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Linux C++20 binary
+        run: make
+
+      - name: Run stress & 200-trial fuzz test suite
+        run: ./cutzero --test
+
+      - name: Run 50-order fair benchmark smoke check
+        run: ./cutzero --benchmark
+
+      - name: Check frontend JS syntax
+        run: node --check web/app.js

@@ -1,0 +1,9 @@
+cutzero.exe
+cutzero
+*.o
+*.obj
+*.log
+.DS_Store
+Thumbs.db
+SUBMISSION_GUIDE.md
+*.zip
