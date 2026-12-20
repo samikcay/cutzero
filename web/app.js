@@ -128,7 +128,7 @@
       renderAll();
       loadVisionScene('birch');
     } catch (err) {
-      toast('Failed to connect to CutZero C++20 server: ' + err.message, true);
+      toast('Failed to connect to CutZero server: ' + err.message, true);
     }
   }
 
@@ -1291,7 +1291,7 @@
         el('pasteTextarea').value = '';
         state.cutStepLimit = null;
         renderAll();
-        toast(`Imported ${res.parsed_count} part group(s) via C++ parser`);
+        toast(`Imported ${res.parsed_count} part group(s)`);
       } catch (err) {
         toast(err.message, true);
       }
