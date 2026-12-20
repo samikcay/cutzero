@@ -12,7 +12,7 @@ RUN g++ -std=c++20 -O3 -Wall -Wextra \
     src/core/impact.cpp \
     src/data/presets.cpp \
     src/server/http_server.cpp \
-    -lpthread -o cutzero && \
+    -static-libstdc++ -static-libgcc -lpthread -o cutzero && \
     ./cutzero --test
 
 # Stage 2: Minimal runtime image (~20 MB app payload)
