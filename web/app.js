@@ -182,17 +182,22 @@
     const rep = state.data.report;
     if (!rep) return;
     el('telemetryText').textContent =
-      `${rep.iterations_evaluated.toLocaleString()} layouts · ${fmtNum(rep.solve_time_ms, 1)} ms · ${rep.threads_used} threads`;
+      `${rep.iterations_evaluated.toLocaleString()} evals · ${fmtNum(rep.solve_time_ms, 0)} ms · ${rep.threads_used}T`;
   }
 
   function renderScenarios() {
     const wrap = el('scenarioButtons');
     wrap.innerHTML = '';
+    const shortLabels = {
+      cabinetry: 'Cabinetry',
+      fablab: 'FabLab Laser',
+      sheetmetal: 'Sheet-Metal',
+    };
     for (const sc of state.data.scenarios) {
       const b = document.createElement('button');
       b.className = 'pill' + (sc.id === state.data.active_scenario_id ? ' active' : '');
-      b.textContent = sc.name;
-      b.title = sc.subtitle;
+      b.textContent = shortLabels[sc.id] || sc.name;
+      b.title = sc.name;
       b.addEventListener('click', async () => {
         stopPlayback();
         try {
@@ -215,7 +220,7 @@
     const matMap = getMatMap();
     const wrap = el('partsList');
     const totalQty = state.data.parts.reduce((acc, p) => acc + p.quantity, 0);
-    el('partsCount').textContent = `${state.data.parts.length} types / ${totalQty} pcs`;
+    el('partsCount').textContent = `${state.data.parts.length} · ${totalQty} pcs`;
     wrap.innerHTML = '';
 
     for (const p of state.data.parts) {
@@ -231,7 +236,7 @@
         </div>
         <div class="item-meta">
           <span>${fmtNum(p.width_mm, 0)}&times;${fmtNum(p.height_mm, 0)} mm &middot; <strong>&times;${p.quantity}</strong></span>
-          <span>${p.grain_locked ? '<span class="badge-xs badge-grain">Grain Locked</span>' : '<span class="badge-xs">Can Rotate</span>'}</span>
+          <span>${p.grain_locked ? '<span class="badge-xs badge-grain">Grain</span>' : '<span class="badge-xs">Rotate</span>'}</span>
         </div>`;
       wrap.appendChild(div);
     }
@@ -255,7 +260,7 @@
     const matMap = getMatMap();
     const wrap = el('remnantList');
     const available = state.data.inventory.filter((b) => b.status === 'AVAILABLE');
-    el('remnantCount').textContent = `${available.length} ready`;
+    el('remnantCount').textContent = `${available.length}`;
     wrap.innerHTML = '';
 
     for (const b of state.data.inventory) {
@@ -264,10 +269,10 @@
       const div = document.createElement('div');
       div.className = 'item-card' + (b.status === 'CONSUMED' ? ' consumed' : '') + (b.status === 'LISTED_ON_EXCHANGE' ? ' listed' : '');
       const statusBadge = b.status === 'CONSUMED'
-        ? '<span class="badge-xs badge-used">USED</span>'
+        ? '<span class="badge-xs badge-used">Used</span>'
         : b.status === 'LISTED_ON_EXCHANGE'
-          ? '<span class="badge-xs badge-listed">SHARED</span>'
-          : `<span class="badge-xs">Sitting ${b.age_days} days</span>`;
+          ? '<span class="badge-xs badge-listed">Shared</span>'
+          : `<span class="badge-xs">${b.age_days}d</span>`;
 
       div.innerHTML = `
         <div class="item-top">
@@ -330,13 +335,10 @@
 
     layouts.forEach((l, idx) => {
       const btn = document.createElement('button');
-      btn.className = 'board-tab' + (idx === state.boardIndex ? ' active' : '');
-      const tagClass = l.board_type === 'REMNANT' ? 'bt-rem' : 'bt-fresh';
-      const tagLabel = l.board_type === 'REMNANT' ? 'OLD LEFTOVER' : 'NEW SHEET';
-      btn.innerHTML = `
-        <span class="bt-tag ${tagClass}">${tagLabel}</span>
-        <span>${esc(l.board_id)}</span>
-        <span class="mono-dim">${fmtNum(l.utilization_pct, 0)}% used</span>`;
+      const kindClass = l.board_type === 'REMNANT' ? 'tab-rem' : 'tab-fresh';
+      btn.className = `board-tab ${kindClass}` + (idx === state.boardIndex ? ' active' : '');
+      btn.title = l.board_type === 'REMNANT' ? 'Reused rack leftover' : 'New virgin sheet';
+      btn.innerHTML = `<span>${esc(l.board_id)}</span><span class="mono-dim">${fmtNum(l.utilization_pct, 0)}%</span>`;
       btn.addEventListener('click', () => {
         stopPlayback();
         state.boardIndex = idx;
@@ -383,32 +385,32 @@
       explainBar.classList.toggle('baseline-mode', !isCutZero);
       if (isCutZero && layout.board_type === 'REMNANT') {
         explainBar.innerHTML =
-          `Reusing <strong>${layout.age_days}-day-old</strong> shop leftover <strong>${esc(layout.board_id)}</strong> ($0 new sheet cost): ` +
-          `<strong>${fmtNum(usedPct, 0)}%</strong> cut into customer parts, ` +
-          `<strong>${fmtNum(qrSavedPct, 0)}%</strong> saved back with a QR sticker, ` +
-          `<strong>${fmtNum(scrapOnlyPct, 0)}%</strong> sawdust/trim.`;
+          `<strong>${esc(layout.board_id)}</strong> · ${layout.age_days}d old · ` +
+          `<strong>${fmtNum(usedPct, 0)}%</strong> parts · ` +
+          `<strong>${fmtNum(qrSavedPct, 0)}%</strong> QR leftover · ` +
+          `${fmtNum(scrapOnlyPct, 0)}% trim`;
       } else if (isCutZero) {
         explainBar.innerHTML =
-          `Opening new sheet <strong>${esc(layout.board_id)}</strong>: ` +
-          `<strong>${fmtNum(usedPct, 0)}%</strong> cut into customer parts, ` +
-          `<strong>${fmtNum(qrSavedPct, 0)}%</strong> saved back with a QR sticker for future jobs, ` +
-          `<strong>${fmtNum(scrapOnlyPct, 0)}%</strong> sawdust/trim.`;
+          `<strong>${esc(layout.board_id)}</strong> · New sheet · ` +
+          `<strong>${fmtNum(usedPct, 0)}%</strong> parts · ` +
+          `<strong>${fmtNum(qrSavedPct, 0)}%</strong> QR leftover · ` +
+          `${fmtNum(scrapOnlyPct, 0)}% trim`;
       } else {
         explainBar.innerHTML =
-          `Typical shop ignores old rack stock and opens new sheet <strong>${esc(layout.board_id)}</strong> (~$${fmtNum(sheetCost, 0)}): ` +
-          `<strong>${fmtNum(usedPct, 0)}%</strong> cut into parts, ` +
-          `<strong>${fmtNum(keptSlabPct, 0)}%</strong> large slab leaned on the wall without a QR tag (not trashed, creates dead stock), ` +
-          `<strong>${fmtNum(clutterPct + scrapOnlyPct, 0)}%</strong> unindexed scrap &amp; trim.`;
+          `<strong>${esc(layout.board_id)}</strong> (~$${fmtNum(sheetCost, 0)}) · ` +
+          `<strong>${fmtNum(usedPct, 0)}%</strong> parts · ` +
+          `<strong>${fmtNum(keptSlabPct, 0)}%</strong> wall slab · ` +
+          `${fmtNum(clutterPct + scrapOnlyPct, 0)}% scrap`;
       }
     }
 
     if (activeLimit >= maxSteps || state.cutStepLimit === null) {
-      el('stepReadout').textContent = `All ${maxSteps} cuts shown · ${fmtNum(usedPct, 0)}% used for parts`;
+      el('stepReadout').textContent = `${maxSteps} cuts · ${fmtNum(usedPct, 0)}% used`;
     } else if (activeLimit === 0) {
-      el('stepReadout').textContent = `Raw board ready (${fmtNum(layout.width_mm, 0)}×${fmtNum(layout.height_mm, 0)} mm)`;
+      el('stepReadout').textContent = `Raw (${fmtNum(layout.width_mm, 0)}×${fmtNum(layout.height_mm, 0)} mm)`;
     } else {
       const step = layout.cut_steps[activeLimit - 1];
-      el('stepReadout').textContent = `Cut ${step.step_number}/${maxSteps}: ${step.description}`;
+      el('stepReadout').textContent = `Cut ${step.step_number}/${maxSteps}`;
     }
 
     renderBoardSvg(svg, layout, activeLimit, isCutZero, true);
@@ -601,20 +603,19 @@
 
     el('wasteReductionBadge').textContent = `-${fmtNum(Math.max(0, d.waste_reduction_pct), 1)}% Scrap`;
     el('kpiSheetsSaved').textContent = d.fresh_sheets_saved >= 0 ? d.fresh_sheets_saved : `0`;
-    el('kpiSheetsSub').textContent = `${bl.fresh_sheets_used} typical shop → ${cz.fresh_sheets_used} CutZero`;
+    el('kpiSheetsSub').textContent = `${bl.fresh_sheets_used} → ${cz.fresh_sheets_used}`;
     el('kpiWasteKg').textContent = `${fmtNum(Math.max(0, d.waste_reduced_kg), 1)} kg`;
-    el('kpiWasteM2').textContent = `${fmtNum(Math.max(0, d.waste_reduced_m2), 2)} m² kept out of bin`;
+    el('kpiWasteM2').textContent = `${fmtNum(Math.max(0, d.waste_reduced_m2), 2)} m²`;
     el('kpiCo2e').textContent = `${fmtNum(Math.max(0, d.co2e_saved_kg), 1)} kg`;
     el('kpiCost').textContent = `$${fmtNum(Math.max(0, d.cost_saved_usd), 0)}`;
 
     el('compareTableBody').innerHTML = `
-      <tr><td>New Sheets Bought</td><td>${bl.fresh_sheets_used}</td><td class="cz-val">${cz.fresh_sheets_used}</td></tr>
-      <tr><td>Old Leftovers Reused</td><td>0</td><td class="cz-val">${cz.remnants_consumed}</td></tr>
-      <tr><td>QR Leftovers Saved</td><td>0</td><td class="cz-val">${cz.new_remnants_harvested}</td></tr>
-      <tr><td>Unlabeled Wall Pile</td><td>${fmtNum(bl.kept_slab_area_m2 || 0, 2)} m²</td><td class="cz-val">0.00 m²</td></tr>
-      <tr><td>Actual Scrap / Trash (%)</td><td>${fmtNum(bl.true_waste_pct, 1)}%</td><td class="cz-val">${fmtNum(cz.true_waste_pct, 1)}%</td></tr>
-      <tr><td>Actual Trash Weight (kg)</td><td>${fmtNum(bl.true_waste_kg, 1)}</td><td class="cz-val">${fmtNum(cz.true_waste_kg, 1)}</td></tr>
-      <tr><td>New Sheet Spend</td><td>$${fmtNum(bl.material_cost_usd, 0)}</td><td class="cz-val">$${fmtNum(cz.material_cost_usd, 0)}</td></tr>
+      <tr><td>New Sheets</td><td>${bl.fresh_sheets_used}</td><td class="cz-val">${cz.fresh_sheets_used}</td></tr>
+      <tr><td>Reused</td><td>0</td><td class="cz-val">${cz.remnants_consumed}</td></tr>
+      <tr><td>QR Saved</td><td>0</td><td class="cz-val">${cz.new_remnants_harvested}</td></tr>
+      <tr><td>Wall Pile</td><td>${fmtNum(bl.kept_slab_area_m2 || 0, 2)} m²</td><td class="cz-val">0.00 m²</td></tr>
+      <tr><td>Trash %</td><td>${fmtNum(bl.true_waste_pct, 1)}%</td><td class="cz-val">${fmtNum(cz.true_waste_pct, 1)}%</td></tr>
+      <tr><td>Spend</td><td>$${fmtNum(bl.material_cost_usd, 0)}</td><td class="cz-val">$${fmtNum(cz.material_cost_usd, 0)}</td></tr>
     `;
 
     const alert = el('unplacedAlert');
@@ -629,11 +630,11 @@
     const followBtn = el('btnFollowupOrder');
     if (state.data.job_committed) {
       commitBtn.disabled = true;
-      commitBtn.textContent = 'Cut Saved & QR Stickers Minted ✓';
+      commitBtn.textContent = 'Committed ✓';
       followBtn.classList.remove('hidden');
     } else {
       commitBtn.disabled = false;
-      commitBtn.textContent = 'Finish Cut & Save QR Leftovers';
+      commitBtn.textContent = 'Commit Cut & Save QR';
       followBtn.classList.add('hidden');
     }
 
@@ -679,7 +680,7 @@
       clearInterval(state.playTimer);
       state.playTimer = null;
     }
-    el('btnPlayPause').textContent = 'Play Saw Cuts';
+    el('btnPlayPause').textContent = 'Play';
   }
 
   function togglePlayback() {
@@ -767,12 +768,6 @@
       grad.addColorStop(1, sc.bgBot);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, VISION_W, VISION_H);
-
-      // Workbench subtle wood/grid lines
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < VISION_W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, VISION_H); ctx.stroke(); }
-      for (let y = 0; y < VISION_H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(VISION_W, y); ctx.stroke(); }
 
       // Draw synthetic reference object
       ctx.save();
@@ -912,7 +907,7 @@
         const oy = (140 - maxY * scale) / 2;
         const ptsStr = rc.map((p) => `${(ox + p.x * scale).toFixed(1)},${(oy + p.y * scale).toFixed(1)}`).join(' ');
         el('rectifiedPreviewSvg').innerHTML = `
-          <rect x="2" y="2" width="256" height="136" rx="4" fill="#080c10" stroke="#243041"/>
+          <rect x="2" y="2" width="256" height="136" fill="#080c10" stroke="#243041"/>
           <polygon points="${ptsStr}" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2"/>
           <text x="130" y="130" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="10">Rectified Top-Down View (${fmtNum(res.usable_w_mm, 0)}×${fmtNum(res.usable_h_mm, 0)} mm)</text>
         `;
@@ -925,7 +920,7 @@
       el('vrAngle').textContent = '--°';
       el('vrArea').textContent = '-- m²';
       el('rectifiedPreviewSvg').innerHTML = `
-        <rect x="2" y="2" width="256" height="136" rx="4" fill="#080c10" stroke="#7f1d1d"/>
+        <rect x="2" y="2" width="256" height="136" fill="#080c10" stroke="#7f1d1d"/>
         <text x="130" y="72" text-anchor="middle" fill="#fca5a5" font-family="monospace" font-size="10">Check corner placement</text>
       `;
       el('btnAddScannedOffcut').disabled = true;
@@ -953,7 +948,7 @@
     // Render SVG proximity radar map
     const mapSvg = el('exchangeMapSvg');
     let mapOut = `
-      <rect width="420" height="340" rx="6" fill="#080c10"/>
+      <rect width="420" height="340" fill="#080c10"/>
       <circle cx="210" cy="170" r="55" fill="none" stroke="#1e293b" stroke-dasharray="4 4"/>
       <circle cx="210" cy="170" r="105" fill="none" stroke="#1e293b" stroke-dasharray="4 4"/>
       <circle cx="210" cy="170" r="150" fill="none" stroke="#1e293b"/>
@@ -975,7 +970,7 @@
       mapOut += `
         <line x1="210" y1="170" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${col}" stroke-opacity="0.24"/>
         <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${col}" stroke="#0b0f14" stroke-width="2"/>
-        <rect x="${(px - 22).toFixed(1)}" y="${(labelY - 9).toFixed(1)}" width="44" height="12" rx="3" fill="rgba(8,12,16,0.9)"/>
+        <rect x="${(px - 22).toFixed(1)}" y="${(labelY - 9).toFixed(1)}" width="44" height="12" fill="rgba(8,12,16,0.9)"/>
         <text x="${px.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="${col}" font-size="9" font-family="monospace">${esc(l.id)}</text>
       `;
     });
@@ -1101,7 +1096,7 @@
           <span class="mono-dim">${esc(l.material_name)} &middot; ${fmtNum(l.width_mm, 0)}&times;${fmtNum(l.height_mm, 0)} mm &middot; Yield ${fmtNum(l.effective_yield_pct, 1)}%</span>
         </div>
         <div class="tb-grid">
-          <svg id="travelerSvg_${idx}" style="width:100%; height:240px; background:#080c10; border:1px solid #243041; border-radius:6px;"></svg>
+          <svg id="travelerSvg_${idx}" style="width:100%; height:240px; background:#080c10; border:1px solid #243041;"></svg>
           <div>
             <h4 style="margin:0 0 8px; font-size:12px; color:#f59e0b;">Operator Cut Checklist (${l.cut_steps.length} steps)</h4>
             ${l.cut_steps.length > 0

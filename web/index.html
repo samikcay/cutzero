@@ -3,98 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CutZero — Circular 2D Nesting & Offcut Lifecycle Engine</title>
+  <title>CutZero — Circular 2D Nesting Engine</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar no-print">
     <div class="brand-group">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 28 28" width="22" height="22">
-          <rect x="2" y="2" width="24" height="24" rx="4" fill="#121821" stroke="#38bdf8" stroke-width="2"/>
-          <rect x="5" y="5" width="11" height="10" fill="#38bdf8" fill-opacity="0.85"/>
-          <rect x="17" y="5" width="6" height="18" fill="#10b981" fill-opacity="0.85"/>
-          <rect x="5" y="16" width="11" height="7" fill="#f59e0b" fill-opacity="0.85"/>
+        <svg viewBox="0 0 28 28" width="20" height="20">
+          <rect x="2" y="2" width="24" height="24" fill="#121821" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="5" y="5" width="11" height="10" fill="#38bdf8" fill-opacity="0.9"/>
+          <rect x="17" y="5" width="6" height="18" fill="#10b981" fill-opacity="0.9"/>
+          <rect x="5" y="16" width="11" height="7" fill="#f59e0b" fill-opacity="0.9"/>
         </svg>
       </div>
-      <div>
-        <div class="brand-title">CutZero <span class="badge-native">C++20</span></div>
-        <div class="brand-sub">Circular 2D Nesting &amp; Offcut Lifecycle Studio</div>
-      </div>
+      <div class="brand-title">CutZero <span class="badge-native">C++20</span></div>
     </div>
 
     <nav class="nav-tabs" role="tablist">
-      <button class="nav-tab active" data-tab="studio" role="tab">1. Cutting Studio</button>
-      <button class="nav-tab" data-tab="scanner" role="tab">2. Photo Board Measurer</button>
-      <button class="nav-tab" data-tab="exchange" role="tab">3. Local Leftover Exchange</button>
-      <button class="nav-tab" data-tab="traveler" role="tab">4. Printable Cut Plan &amp; QR Stickers</button>
+      <button class="nav-tab active" data-tab="studio" role="tab">Studio</button>
+      <button class="nav-tab" data-tab="scanner" role="tab">Photo Scanner</button>
+      <button class="nav-tab" data-tab="exchange" role="tab">Exchange</button>
+      <button class="nav-tab" data-tab="traveler" role="tab">Print &amp; QR</button>
     </nav>
 
     <div class="inline-row">
       <div class="telemetry-pill" id="engineTelemetry" title="Live native C++20 solver metrics">
         <span class="pulse-dot"></span>
-        <span id="telemetryText">Booting C++20 engine...</span>
+        <span id="telemetryText">Booting...</span>
       </div>
-      <button class="btn btn-ghost btn-xs" id="btnResetDemo" title="Reset workshop back to clean initial demo state">Reset Demo</button>
+      <button class="btn btn-ghost btn-xs" id="btnResetDemo" title="Reset workshop back to clean initial state">Reset</button>
     </div>
   </header>
 
   <div class="toast-host no-print" id="toastHost"></div>
 
-  <!-- TAB 1: CUTTING STUDIO -->
+  <!-- TAB 1: STUDIO -->
   <main class="view active" id="view-studio">
-    <section class="guide-banner no-print" aria-label="How CutZero works">
-      <div class="guide-step">
-        <span class="guide-num">1</span>
-        <div><strong>Order &amp; Stock (Left)</strong><small>Customer parts to cut + old leftover boards already in your shop.</small></div>
-      </div>
-      <div class="guide-step">
-        <span class="guide-num">2</span>
-        <div><strong>Smart Saw Plan (Center)</strong><small>Uses old leftovers before opening new sheets. Click <b>Play Saw Cuts</b> to animate.</small></div>
-      </div>
-      <div class="guide-step">
-        <span class="guide-num">3</span>
-        <div><strong>Save &amp; QR-Tag Leftovers (Right)</strong><small>Compare vs. a typical shop, then click <b>Finish Cut &amp; Save QR Leftovers</b>.</small></div>
-      </div>
-    </section>
-
     <section class="studio-toolbar no-print">
       <div class="scenario-group">
-        <span class="toolbar-label">Sample Shop:</span>
+        <span class="toolbar-label">Preset</span>
         <div id="scenarioButtons" class="pill-group"></div>
       </div>
       <div class="toolbar-controls">
-        <select id="cfgMode" title="Choose how your machine cuts sheets">
-          <option value="GUILLOTINE">Machine: Panel Saw (Straight Cuts)</option>
-          <option value="MAXRECTS">Machine: CNC or Laser (Free Nesting)</option>
+        <select id="cfgMode" title="Cutting machine mode">
+          <option value="GUILLOTINE">Panel Saw</option>
+          <option value="MAXRECTS">CNC / Laser</option>
         </select>
-        <label class="compact-input" title="Blade or laser width turned to sawdust on every cut">
-          <span>Blade Thickness</span>
+        <label class="compact-input" title="Blade or laser kerf width">
+          <span>Kerf</span>
           <input type="number" id="cfgKerf" min="0" max="20" step="0.1" value="3.2">
           <span>mm</span>
         </label>
-        <label class="compact-input" title="Minimum size to keep as a QR-tagged reusable leftover">
-          <span>Save Leftovers &ge;</span>
+        <label class="compact-input" title="Minimum reusable offcut size">
+          <span>Min Offcut</span>
           <input type="number" id="cfgMinRem" min="40" max="1000" step="10" value="160">
           <span>mm</span>
         </label>
-        <label class="toggle-chip" title="Always try old rack boards before opening brand-new sheets">
+        <label class="toggle-chip" title="Use existing rack leftovers before opening new sheets">
           <input type="checkbox" id="cfgOffcutFirst" checked>
-          <span>Use Old Leftovers First</span>
+          <span>Leftovers First</span>
         </label>
-        <button class="btn btn-primary" id="btnOptimize">Recalculate Plan</button>
+        <button class="btn btn-primary" id="btnOptimize">Optimize</button>
       </div>
     </section>
 
     <div class="studio-grid">
-      <!-- LEFT COLUMN: Cut List & Remnant Rack -->
+      <!-- LEFT COLUMN: Parts & Leftover Rack -->
       <aside class="studio-side no-print">
         <div class="panel">
           <div class="panel-header">
-            <h3>1. Parts to Cut <span class="count-pill" id="partsCount">0</span></h3>
+            <h3>Parts <span class="count-pill" id="partsCount">0</span></h3>
             <div class="header-actions">
-              <button class="btn btn-ghost btn-xs" id="btnOpenPaste">Paste / CSV</button>
-              <button class="btn btn-ghost btn-xs" id="btnAddPartRow">+ Part</button>
+              <button class="btn btn-ghost btn-xs" id="btnOpenPaste">CSV</button>
+              <button class="btn btn-ghost btn-xs" id="btnAddPartRow">+ Add</button>
             </div>
           </div>
           <div id="addPartInline" class="inline-form hidden">
@@ -107,7 +89,7 @@
             </div>
             <div class="inline-row justify-between">
               <label class="mini-check"><input type="checkbox" id="newPartGrain"> Grain Lock</label>
-              <div>
+              <div class="inline-row">
                 <button class="btn btn-ghost btn-xs" id="btnCancelPart">Cancel</button>
                 <button class="btn btn-accent btn-xs" id="btnSavePart">Add</button>
               </div>
@@ -118,10 +100,10 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h3>2. Shop Leftover Rack <span class="count-pill" id="remnantCount">0</span></h3>
+            <h3>Leftover Rack <span class="count-pill" id="remnantCount">0</span></h3>
             <div class="header-actions">
-              <button class="btn btn-ghost btn-xs" id="btnJumpScanner">Measure Photo</button>
-              <button class="btn btn-ghost btn-xs" id="btnAddRemRow">+ Board</button>
+              <button class="btn btn-ghost btn-xs" id="btnJumpScanner">Scan</button>
+              <button class="btn btn-ghost btn-xs" id="btnAddRemRow">+ Add</button>
             </div>
           </div>
           <div id="addRemInline" class="inline-form hidden">
@@ -133,7 +115,7 @@
             </div>
             <div class="inline-row justify-between">
               <input type="text" id="newRemLoc" placeholder="Rack tag" value="Rack A4" style="max-width:110px;">
-              <div>
+              <div class="inline-row">
                 <button class="btn btn-ghost btn-xs" id="btnCancelRem">Cancel</button>
                 <button class="btn btn-accent btn-xs" id="btnSaveRem">Add</button>
               </div>
@@ -143,24 +125,24 @@
         </div>
       </aside>
 
-      <!-- CENTER COLUMN: SVG Drafting Canvas -->
+      <!-- CENTER COLUMN: SVG Canvas -->
       <section class="studio-center">
         <div class="canvas-topbar">
           <div class="plan-switch">
-            <button class="plan-btn active" id="btnPlanCutZero">CutZero Smart Plan (Leftovers First)</button>
-            <button class="plan-btn" id="btnPlanBaseline">Typical Manual Shop (New Sheets)</button>
+            <button class="plan-btn active" id="btnPlanCutZero">CutZero</button>
+            <button class="plan-btn" id="btnPlanBaseline">Manual Shop</button>
           </div>
           <div class="legend-inline" id="canvasLegend">
-            <span class="leg"><i class="sw sw-part"></i>Customer Part</span>
-            <span class="leg"><i class="sw sw-rem"></i>QR-Saved Leftover</span>
-            <span class="leg"><i class="sw sw-slab"></i>Kept Wall Slab (No QR)</span>
-            <span class="leg"><i class="sw sw-cut"></i>Saw Cut</span>
-            <span class="leg"><i class="sw sw-waste"></i>Scrap / Sawdust</span>
+            <span class="leg"><i class="sw sw-part"></i>Part</span>
+            <span class="leg"><i class="sw sw-rem"></i>QR Leftover</span>
+            <span class="leg"><i class="sw sw-slab"></i>Wall Slab</span>
+            <span class="leg"><i class="sw sw-cut"></i>Cut</span>
+            <span class="leg"><i class="sw sw-waste"></i>Scrap</span>
           </div>
         </div>
 
         <div class="board-tabs" id="boardTabs"></div>
-        <div class="board-explain-bar" id="boardExplainBar">Select a board tab to inspect how every square millimeter is used.</div>
+        <div class="board-explain-bar" id="boardExplainBar">Select a board to inspect layout.</div>
 
         <div class="canvas-stage" id="canvasStage">
           <svg id="nestingSvg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -170,50 +152,50 @@
         <div class="playback-bar">
           <div class="playback-buttons">
             <button class="btn btn-ghost btn-xs" id="btnStepPrev" title="Previous cut step">Prev</button>
-            <button class="btn btn-accent btn-xs" id="btnPlayPause">Play Saw Cuts</button>
+            <button class="btn btn-accent btn-xs" id="btnPlayPause">Play</button>
             <button class="btn btn-ghost btn-xs" id="btnStepNext" title="Next cut step">Next</button>
-            <button class="btn btn-ghost btn-xs" id="btnShowAll">Show All</button>
+            <button class="btn btn-ghost btn-xs" id="btnShowAll">All</button>
           </div>
           <input type="range" id="stepScrubber" min="0" max="0" value="0" aria-label="Cut sequence step">
-          <div class="step-readout" id="stepReadout">All steps shown</div>
+          <div class="step-readout" id="stepReadout">All cuts</div>
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: Impact & Circularity Panel -->
+      <!-- RIGHT COLUMN: Impact & Ledger -->
       <aside class="studio-right">
         <div class="panel impact-panel">
           <div class="panel-header">
-            <h3>Savings vs. Typical Shop</h3>
+            <h3>Impact</h3>
             <span class="tag-emerald" id="wasteReductionBadge">-0% Scrap</span>
           </div>
 
           <div class="kpi-grid">
             <div class="kpi-card highlight">
-              <div class="kpi-label">New Sheets Saved</div>
+              <div class="kpi-label">Sheets Saved</div>
               <div class="kpi-value" id="kpiSheetsSaved">0</div>
-              <div class="kpi-sub" id="kpiSheetsSub">vs manual shop</div>
+              <div class="kpi-sub" id="kpiSheetsSub">0 → 0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Scrap Trash Avoided</div>
+              <div class="kpi-label">Waste Avoided</div>
               <div class="kpi-value" id="kpiWasteKg">0 kg</div>
-              <div class="kpi-sub" id="kpiWasteM2">0.00 m² kept out of bin</div>
+              <div class="kpi-sub" id="kpiWasteM2">0.00 m²</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Carbon Saved</div>
+              <div class="kpi-label">CO₂e Saved</div>
               <div class="kpi-value" id="kpiCo2e">0 kg</div>
-              <div class="kpi-sub">CO₂e from new sheets</div>
+              <div class="kpi-sub">embodied</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Cash Saved</div>
+              <div class="kpi-label">Cost Saved</div>
               <div class="kpi-value" id="kpiCost">$0</div>
-              <div class="kpi-sub">new sheet spend</div>
+              <div class="kpi-sub">new sheets</div>
             </div>
           </div>
 
           <div class="compare-table-wrap">
             <table class="compare-table">
               <thead>
-                <tr><th>Metric</th><th>Typical Shop</th><th>CutZero</th></tr>
+                <tr><th>Metric</th><th>Manual</th><th>CutZero</th></tr>
               </thead>
               <tbody id="compareTableBody"></tbody>
             </table>
@@ -223,61 +205,58 @@
 
           <div class="sparkline-box">
             <div class="sparkline-header">
-              <span>SA Convergence Curve</span>
-              <span class="mono-dim" id="convMeta">0 iters</span>
+              <span>SA Convergence</span>
+              <span class="mono-dim" id="convMeta">0 evals</span>
             </div>
             <svg id="convergenceSvg" viewBox="0 0 260 64" width="100%" height="64"></svg>
           </div>
 
           <button class="btn btn-emerald btn-block" id="btnCommitJob">
-            Finish Cut &amp; Save QR Leftovers
+            Commit Cut &amp; Save QR
           </button>
           <button class="btn btn-accent btn-block hidden" id="btnFollowupOrder" style="margin-top:7px;">
-            Load Follow-Up Order (Reuse New QR Leftovers)
+            Load Follow-Up Order
           </button>
-          <p class="panel-note">
-            Marks used boards done, saves green leftovers back into your rack as <code>REM-xxx</code>, and creates printable QR stickers.
-          </p>
         </div>
 
         <div class="panel cumulative-panel">
           <div class="panel-header">
-            <h3>Workshop Cumulative Ledger</h3>
+            <h3>Ledger</h3>
             <span class="mono-dim" id="cumJobs">0 jobs</span>
           </div>
           <div class="cum-stats" id="cumStats">
-            <div><span>Remnants Reused</span><strong id="cumReused">0</strong></div>
-            <div><span>Remnants Harvested</span><strong id="cumHarvested">0</strong></div>
-            <div><span>Total Diverted</span><strong id="cumDiverted">0.0 kg</strong></div>
-            <div><span>Total Saved</span><strong id="cumSaved">$0.00</strong></div>
+            <div><span>Reused</span><strong id="cumReused">0</strong></div>
+            <div><span>Harvested</span><strong id="cumHarvested">0</strong></div>
+            <div><span>Diverted</span><strong id="cumDiverted">0.0 kg</strong></div>
+            <div><span>Saved</span><strong id="cumSaved">$0</strong></div>
           </div>
         </div>
       </aside>
     </div>
   </main>
 
-  <!-- TAB 2: VISION OFFCUT SCANNER -->
+  <!-- TAB 2: PHOTO SCANNER -->
   <main class="view" id="view-scanner">
     <div class="scanner-grid">
       <div class="panel scanner-canvas-panel">
         <div class="panel-header">
           <div>
-            <h3>Perspective Offcut Scanner (C++20 4-Point Homography)</h3>
-            <p class="muted-sm">Drag the 4 <span class="text-cyan">cyan</span> reference corners and 4 <span class="text-amber">amber</span> offcut corners to calculate true millimeter dimensions without external APIs.</p>
+            <h3>Photo Offcut Scanner</h3>
+            <p class="muted-sm">Drag <span class="text-cyan">cyan</span> reference and <span class="text-amber">amber</span> board corners.</p>
           </div>
           <div class="header-actions">
             <label class="btn btn-ghost btn-xs file-btn">
-              Upload Photo
+              Upload
               <input type="file" id="scannerFileInput" accept="image/*" hidden>
             </label>
-            <button class="btn btn-ghost btn-xs" id="btnResetCorners">Reset Corners</button>
+            <button class="btn btn-ghost btn-xs" id="btnResetCorners">Reset</button>
           </div>
         </div>
         <div class="scene-selector">
-          <span class="toolbar-label">Sample Scenes:</span>
-          <button class="pill active" data-scene="birch">Tilted Birch + A4 Sheet</button>
-          <button class="pill" data-scene="acrylic">Clear Acrylic + ID Card</button>
-          <button class="pill" data-scene="alu">Aluminum Scrap + A4 Sheet</button>
+          <span class="toolbar-label">Scene</span>
+          <button class="pill active" data-scene="birch">Birch + A4</button>
+          <button class="pill" data-scene="acrylic">Acrylic + ID</button>
+          <button class="pill" data-scene="alu">Aluminum + A4</button>
         </div>
         <div class="scanner-stage">
           <canvas id="visionCanvas" width="840" height="500"></canvas>
@@ -285,58 +264,58 @@
       </div>
 
       <aside class="panel scanner-side">
-        <h3>Calibration &amp; Rectification</h3>
+        <div class="panel-header"><h3>Calibration</h3></div>
         <div class="form-field">
           <label>Reference Object</label>
           <select id="visionRefPreset">
-            <option value="210,297">A4 Paper Portrait (210 &times; 297 mm)</option>
-            <option value="297,210">A4 Paper Landscape (297 &times; 210 mm)</option>
-            <option value="215.9,279.4">US Letter (215.9 &times; 279.4 mm)</option>
-            <option value="85.6,53.98">ID / Credit Card Landscape (85.6 &times; 54.0 mm)</option>
-            <option value="53.98,85.6">ID / Credit Card Portrait (54.0 &times; 85.6 mm)</option>
+            <option value="210,297">A4 Portrait (210 × 297 mm)</option>
+            <option value="297,210">A4 Landscape (297 × 210 mm)</option>
+            <option value="215.9,279.4">US Letter (215.9 × 279.4 mm)</option>
+            <option value="85.6,53.98">ID Card Landscape (85.6 × 54.0 mm)</option>
+            <option value="53.98,85.6">ID Card Portrait (54.0 × 85.6 mm)</option>
           </select>
         </div>
         <div class="form-field">
-          <label>Offcut Material</label>
+          <label>Material</label>
           <select id="visionMaterialSelect"></select>
         </div>
         <div class="form-field">
-          <label>Rack Location Tag</label>
+          <label>Rack Location</label>
           <input type="text" id="visionLocation" value="Scanner Intake">
         </div>
 
-        <button class="btn btn-primary btn-block" id="btnMeasureHomography">Compute True Dimensions (C++20)</button>
+        <button class="btn btn-primary btn-block" id="btnMeasureHomography">Measure</button>
 
         <div class="vision-result" id="visionResult">
-          <div class="vr-dim" id="vrDim">-- &times; -- mm</div>
-          <div class="vr-sub" id="vrUsable">Conservative nesting rectangle: --</div>
+          <div class="vr-dim" id="vrDim">-- × -- mm</div>
+          <div class="vr-sub" id="vrUsable">Usable rectangle: --</div>
           <div class="vr-meta">
             <div><span>Confidence</span><strong id="vrConf">--%</strong></div>
-            <div><span>Angle Err</span><strong id="vrAngle">--&deg;</strong></div>
-            <div><span>Area</span><strong id="vrArea">-- m&sup2;</strong></div>
+            <div><span>Angle Err</span><strong id="vrAngle">--°</strong></div>
+            <div><span>Area</span><strong id="vrArea">-- m²</strong></div>
           </div>
           <svg id="rectifiedPreviewSvg" viewBox="0 0 260 140" width="100%" height="140"></svg>
         </div>
 
         <button class="btn btn-emerald btn-block" id="btnAddScannedOffcut" disabled>
-          Add Scanned Offcut to Remnant Rack
+          Add to Rack
         </button>
       </aside>
     </div>
   </main>
 
-  <!-- TAB 3: LOCAL OFFCUT EXCHANGE -->
+  <!-- TAB 3: EXCHANGE -->
   <main class="view" id="view-exchange">
     <div class="exchange-top">
       <div class="panel exchange-hero">
         <div>
-          <h2>Local Offcut Exchange</h2>
-          <p class="muted-sm">Route aging workshop remnants to nearby student maker labs, architecture studios, and carpentry collectives before they become landfill waste.</p>
+          <h2>Leftover Exchange</h2>
+          <p class="muted-sm">Share surplus offcuts with workshops within 5 km.</p>
         </div>
         <div class="exchange-kpis">
-          <div class="ex-kpi"><span id="exTotalListings">0</span><small>Active Listings</small></div>
-          <div class="ex-kpi"><span id="exDivertedKg">0 kg</span><small>Community Diverted</small></div>
-          <div class="ex-kpi"><span id="exCo2eKg">0 kg</span><small>CO₂e Avoided</small></div>
+          <div class="ex-kpi"><span id="exTotalListings">0</span><small>Listings</small></div>
+          <div class="ex-kpi"><span id="exDivertedKg">0 kg</span><small>Diverted</small></div>
+          <div class="ex-kpi"><span id="exCo2eKg">0 kg</span><small>CO₂e Saved</small></div>
         </div>
       </div>
     </div>
@@ -344,7 +323,7 @@
     <div class="exchange-grid">
       <div class="panel map-panel">
         <div class="panel-header">
-          <h3>Nearby Circular Network (5 km radius)</h3>
+          <h3>5 km Radar</h3>
           <select id="exMaterialFilter">
             <option value="">All Materials</option>
           </select>
@@ -362,46 +341,46 @@
     </div>
   </main>
 
-  <!-- TAB 4: SHOP-FLOOR TRAVELER & QR LABELS -->
+  <!-- TAB 4: PRINT & QR -->
   <main class="view" id="view-traveler">
     <div class="traveler-toolbar no-print">
       <div>
-        <h2>Shop-Floor Cut Traveler &amp; Adhesive Remnant Labels</h2>
-        <p class="muted-sm">Print directly from the browser for saw operators and stick generated QR tags onto harvested offcuts so dimensions are never lost.</p>
+        <h2>Cut Plan &amp; QR Labels</h2>
+        <p class="muted-sm">Print adhesive QR tags and operator cut checklists.</p>
       </div>
-      <button class="btn btn-primary" id="btnPrintTraveler">Print / Save PDF</button>
+      <button class="btn btn-primary" id="btnPrintTraveler">Print / PDF</button>
     </div>
 
     <section class="traveler-section">
-      <h3>Adhesive Remnant Labels (Harvested &amp; Preview)</h3>
+      <h3>Remnant QR Stickers</h3>
       <div class="label-grid" id="qrLabelsGrid"></div>
     </section>
 
     <section class="traveler-section">
-      <h3>Board-by-Board Cutting Instructions</h3>
+      <h3>Cut Checklists</h3>
       <div id="travelerBoardsContainer" class="traveler-boards"></div>
     </section>
   </main>
 
-  <!-- MODAL: SMART PASTE / CSV PARSER -->
+  <!-- MODAL: PASTE / CSV -->
   <div class="modal-backdrop hidden no-print" id="pasteModal">
     <div class="modal-card">
       <div class="panel-header">
-        <h3>Smart Cut-List Paste / CSV Importer</h3>
+        <h3>Paste / CSV</h3>
         <button class="btn btn-ghost btn-xs" id="btnClosePaste">&times;</button>
       </div>
-      <p class="muted-sm">Paste messy workshop messages or CSV rows. Supported formats:<br>
-        <code>4x 600x400 Cabinet Side [grain]</code> &middot; <code>Shelf, 800, 320, 3</code> &middot; <code>2 * 1100 x 450 Door Panel (rotate)</code>
+      <p class="muted-sm">
+        <code>4x 600x400 Side [grain]</code> · <code>Shelf, 800, 320, 3</code>
       </p>
-      <textarea id="pasteTextarea" rows="7" placeholder="4x 650x380 Side Panel [grain]&#10;Top Rail, 780, 140, 2&#10;2 * 520 x 420 Divider (rotate)"></textarea>
+      <textarea id="pasteTextarea" rows="6" placeholder="4x 650x380 Side Panel [grain]&#10;Top Rail, 780, 140, 2&#10;2 * 520 x 420 Divider (rotate)"></textarea>
       <div class="inline-row justify-between" style="margin-top:10px;">
         <div class="inline-row">
           <select id="pasteMaterialSelect"></select>
-          <label class="mini-check"><input type="checkbox" id="pasteReplace"> Replace existing list</label>
+          <label class="mini-check"><input type="checkbox" id="pasteReplace"> Replace list</label>
         </div>
         <div class="inline-row">
           <button class="btn btn-ghost" id="btnCancelPaste">Cancel</button>
-          <button class="btn btn-primary" id="btnSubmitPaste">Parse &amp; Import</button>
+          <button class="btn btn-primary" id="btnSubmitPaste">Import</button>
         </div>
       </div>
     </div>
